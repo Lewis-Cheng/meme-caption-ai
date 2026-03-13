@@ -1,0 +1,43 @@
+# HuggingFace Spaces Requirements
+# Optimized for GPU-enabled Space with 25-min daily limit
+
+# Core ML frameworks
+torch>=2.1.0
+torchvision>=0.16.0
+transformers>=4.40.0
+accelerate>=0.28.0
+peft>=0.10.0
+bitsandbytes>=0.42.0
+sentencepiece>=0.2.0
+protobuf>=3.20.0
+einops>=0.7.0
+
+# Qwen2-VL specific
+qwen-vl-utils
+open-clip-torch>=2.24.0
+
+# Dataset handling
+datasets>=2.18.0
+huggingface_hub>=0.21.0
+Pillow>=10.2.0
+scikit-learn>=1.4.0
+
+# Evaluation metrics
+nltk>=3.8.1
+rouge-score>=0.1.2
+
+# Utilities
+numpy>=1.26.0
+pyyaml>=6.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+
+# Monitoring
+tensorboard>=2.16.0
+
+# Gradio for interface
+gradio>=4.19.0
+
+# Optional: faster training
+ninja  # For faster compilation
+flash-attn>=2.5.0  # If compatible with your setup

@@ -1,0 +1,76 @@
+# Core dependencies for Meme Caption AI
+# Python 3.10+ required
+# Optimized for RTX 4060 8GB (local) + HuggingFace Spaces training
+
+# Deep Learning Framework
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Transformers & Model Training
+transformers>=4.40.0
+accelerate>=0.28.0
+peft>=0.10.0  # LoRA/QLoRA
+bitsandbytes>=0.42.0  # Quantization for QLoRA
+sentencepiece>=0.2.0
+protobuf>=3.20.0
+einops>=0.7.0  # Required by Qwen2-VL
+
+# Vision-Language Models
+qwen-vl-utils  # Qwen2-VL utilities
+open-clip-torch>=2.24.0  # For CLIP embeddings
+
+# Reinforcement Learning
+trl>=0.8.0  # Transformer Reinforcement Learning
+# ppo  # Uncomment if using standalone PPO
+
+# Dataset & Data Processing
+datasets>=2.18.0
+huggingface_hub>=0.21.0
+Pillow>=10.2.0
+opencv-python>=4.9.0
+scikit-learn>=1.4.0
+scikit-image>=0.22.0
+
+# NLP & Evaluation
+nltk>=3.8.1
+rouge-score>=0.1.2
+# spacy>=3.7.0  # Optional
+# sacrebleu>=2.4.0  # Optional
+# bert-score>=0.3.13  # Optional (heavy dependency)
+
+# Data Analysis & Visualization
+numpy>=1.26.0
+pandas>=2.2.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+plotly>=5.19.0
+
+# Experiment Tracking
+wandb>=0.16.0
+tensorboard>=2.16.0
+
+# Utilities
+tqdm>=4.66.0
+pyyaml>=6.0
+jsonlines>=4.0.0
+python-dotenv>=1.0.0
+
+# API & Demo (Optional)
+gradio>=4.19.0  # Interactive demo
+fastapi>=0.109.0  # REST API
+uvicorn>=0.27.0  # ASGI server
+streamlit>=1.31.0  # Alternative demo framework
+
+# Safety & Content Moderation (Optional)
+# detoxify>=0.5.0  # Toxicity detection
+# better-profanity>=0.7.0  # Profanity filter
+
+# Testing
+pytest>=8.0.0
+pytest-cov>=4.1.0
+
+# Code Quality
+black>=24.2.0
+flake8>=7.0.0
+isort>=5.13.0
+mypy>=1.8.0

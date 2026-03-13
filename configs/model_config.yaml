@@ -1,0 +1,62 @@
+# Model Configuration for Qwen2-VL-7B Fine-tuning
+# Optimized for HuggingFace Spaces (A10G 24GB / T4 16GB)
+
+model:
+  name: "Qwen/Qwen2-VL-7B-Instruct"
+  model_name: "Qwen/Qwen2-VL-7B-Instruct"  # Required by wrapper
+  trust_remote_code: true
+  load_in_4bit: true  # For wrapper compatibility
+  torch_dtype: "bfloat16"  # For wrapper compatibility
+  
+  # Quantization for memory efficiency (REQUIRED for 16-24GB GPUs)
+  quantization:
+    load_in_4bit: true  # QLoRA 4-bit quantization
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: true
+  
+  # LoRA Configuration (Parameter-Efficient Fine-Tuning)
+  lora:
+    r: 16  # LoRA rank
+    lora_alpha: 32  # Scaling factor (2x rank)
+    lora_dropout: 0.05
+    bias: "none"
+    task_type: "CAUSAL_LM"
+    target_modules:
+      - "q_proj"
+      - "k_proj"
+      - "v_proj"
+      - "o_proj"
+      - "gate_proj"
+      - "up_proj"
+      - "down_proj"
+    # Note: Qwen2-VL has vision + language modules
+    # LoRA will be applied to language model layers
+  
+  # Vision Configuration
+  vision:
+    max_pixels: 1280  # Max image dimension (lower for memory)
+    min_pixels: 256
+    
+  # Generation Configuration
+  generation:
+    max_new_tokens: 77  # Typical meme caption length
+    temperature: 0.9  # Higher for creativity
+    top_p: 0.9
+    top_k: 50
+    repetition_penalty: 1.1
+    do_sample: true
+    num_beams: 1  # Use sampling, not beam search for creativity
+
+# Memory Optimization Settings
+memory:
+  gradient_checkpointing: true  # Essential for low VRAM
+  use_cache: false  # Disable during training
+  torch_dtype: "bfloat16"  # Memory-efficient precision
+  max_grad_norm: 1.0
+  
+# Device Configuration
+device:
+  local_gpu: "cuda:0"  # RTX 4060 8GB (inference only)
+  cloud_gpu: "cuda:0"  # HF Spaces GPU (training)
+  use_cpu_offload: false  # Only if OOM on cloud

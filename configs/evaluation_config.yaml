@@ -1,0 +1,76 @@
+# Evaluation Configuration - Minimal Path
+
+evaluation:
+  # Metrics to Compute
+  automatic_metrics:
+    # Relevance Metrics
+    - name: "clip_similarity"
+      enabled: true
+      model: "openai/clip-vit-base-patch32"
+      description: "Image-text alignment score"
+      
+    # Language Quality Metrics  
+    - name: "bleu"
+      enabled: true
+      max_n: 4
+      description: "N-gram overlap with reference"
+      
+    - name: "rouge"
+      enabled: true
+      rouge_types: ["rouge1", "rouge2", "rougeL"]
+      description: "Recall-oriented overlap"
+      
+    - name: "meteor"
+      enabled: true
+      description: "Semantic similarity metric"
+      
+    # Diversity Metrics (important for creativity!)
+    - name: "self_bleu"
+      enabled: true
+      description: "Lower = more diverse outputs"
+      
+    - name: "distinct_n"
+      enabled: true
+      n_values: [1, 2, 3]
+      description: "Unique n-gram ratio"
+      
+    # Fluency
+    - name: "perplexity"
+      enabled: true
+      model: "gpt2"
+      description: "Language model perplexity"
+      
+  # Generation Settings for Evaluation
+  generation:
+    num_return_sequences: 1
+    max_new_tokens: 77
+    temperature: 0.9
+    top_p: 0.9
+    repetition_penalty: 1.1
+    do_sample: true
+    
+  # Decoding Strategy Sweep (Exp-2A)
+  decoding_sweep:
+    enabled: true
+    parameters:
+      temperature: [0.7, 0.9, 1.1]
+      top_p: [0.8, 0.9, 0.95]
+      repetition_penalty: [1.0, 1.1, 1.2]
+    num_samples: 100  # Test on subset
+    
+  # Output
+  save_results: true
+  results_dir: "./outputs/evaluation_results"
+  save_generated_captions: true
+  save_metrics_csv: true
+  
+  # Human Evaluation (Optional - for later)
+  human_eval:
+    enabled: false  # Set true when ready
+    num_samples: 100
+    criteria:
+      - "humor"
+      - "relevance" 
+      - "creativity"
+      - "appropriateness"
+    scale: 5  # 1-5 rating

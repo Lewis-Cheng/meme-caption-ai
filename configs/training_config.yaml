@@ -1,0 +1,90 @@
+# Training Configuration - Minimal Path (SFT Only)
+# Optimized for HuggingFace Spaces A10G (24GB) or T4 (16GB)
+
+training:
+  # Output Directories
+  output_dir: "./outputs/qwen2vl_meme_sft"
+  logging_dir: "./outputs/logs"
+  checkpoint_dir: "./outputs/checkpoints"
+  
+  # Dataset
+  dataset_path: "./Data/processed"
+  dataset_name: "meme_captions_processed"
+  max_samples: null  # Use all ~1,592 samples
+  
+  # Training Hyperparameters (Optimized for 1.5k samples)
+  num_train_epochs: 4  # Reduced from 5 to prevent overfitting on small data
+  per_device_train_batch_size: 1  # Small for 16-24GB GPU
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8  # Effective batch size = 1*8 = 8
+  
+  # Optimizer
+  learning_rate: 2.0e-4  # Higher for LoRA
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+  
+  # Learning Rate Schedule
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05  # 5% warmup for small dataset
+  warmup_steps: null  # Auto-calculate from warmup_ratio
+  
+  # Mixed Precision Training
+  fp16: false
+  bf16: true  # Better for Ampere+ GPUs (A10G has it, T4 doesn't)
+  tf32: true  # Enable TF32 for faster training on Ampere
+  
+  # Logging & Checkpointing (Optimized for 25-min HF Spaces sessions)
+  logging_steps: 5  # Log every 5 steps for frequent updates
+  save_steps: 20  # Save every 20 steps (critical for short sessions!)
+  save_total_limit: 10  # Keep more checkpoints for multi-day training
+  save_strategy: "steps"
+  evaluation_strategy: "steps"
+  eval_steps: 50  # Evaluate less frequently to save time
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  
+  # Early Stopping (Critical for avoiding overfitting on 1.5k samples)
+  early_stopping: true
+  early_stopping_patience: 5  # Monitor 5 eval steps before stopping
+  early_stopping_threshold: 0.0005  # More sensitive to plateau
+  
+  # Data Loading
+  dataloader_num_workers: 2
+  dataloader_pin_memory: true
+  remove_unused_columns: false
+  
+  # Gradient Management
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"  # Memory-efficient optimizer
+  
+  # Other
+  seed: 42
+  report_to: ["tensorboard"]  # User preference
+  push_to_hub: false
+  hub_model_id: null
+  hub_token: null
+
+# Prompt Template
+prompts:
+  instruction_template: |
+    Write a creative and humorous meme caption for this image. 
+    Keep it short, punchy, and capture the essence of internet humor.
+    
+  style_templates:
+    sarcastic: "Write a sarcastic meme caption for this image."
+    absurd: "Write an absurd and surreal meme caption for this image."
+    deadpan: "Write a deadpan, matter-of-fact meme caption for this image."
+    wholesome: "Write a wholesome and uplifting meme caption for this image."
+    dark: "Write a dark humor meme caption for this image."
+    default: "Write a creative meme caption for this image."
+
+# Data Augmentation (minimal for research mode)
+augmentation:
+  enabled: false  # Disable for first run
+  techniques:
+    - "horizontal_flip"  # Only non-text-breaking augs
+    # NO rotation/crop - preserves text readability

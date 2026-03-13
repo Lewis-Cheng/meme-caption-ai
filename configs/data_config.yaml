@@ -1,0 +1,68 @@
+# Data Processing Configuration
+# User preference: Keep all data for research (minimal filtering)
+
+data_processing:
+  # Input
+  raw_data_path: "./Data/raw_dataset_memes/train"
+  processed_data_path: "./Data/processed"
+  splits_path: "./Data/splits"
+  
+  # Cleaning Settings (MINIMAL per user request)
+  text_cleaning:
+    remove_empty: true  # Remove only completely empty captions
+    min_caption_length: 1  # Keep almost everything (1 char minimum)
+    max_caption_length: 500  # Very generous limit
+    remove_duplicates: true  # Remove exact duplicates
+    normalize_whitespace: true
+    remove_urls: false  # Keep URLs (part of meme culture)
+    remove_emojis: false  # Keep emojis (essential for memes!)
+    
+  # Content Filtering (KEEP ALL per user - research mode)
+  content_filtering:
+    nsfw_filter: false  # User wants to keep all
+    toxicity_filter: false  # Research mode
+    profanity_filter: false  # Memes often have edgy language
+    # Just flag potentially problematic content, don't remove
+    flag_only: true
+    
+  # Image Processing
+  image_processing:
+    target_size: 1280  # Max dimension (Qwen2-VL can handle variable sizes)
+    min_size: 224
+    convert_to_rgb: true
+    remove_corrupted: true  # Only remove unreadable images
+    save_format: "png"
+    
+  # Template Clustering (for better train/val/test splits)
+  clustering:
+    enabled: true
+    method: "kmeans"  # or "hdbscan"
+    n_clusters: 30  # Group similar meme templates
+    embedding_model: "openai/clip-vit-base-patch32"
+    cache_embeddings: true
+    
+  # Dataset Splitting
+  splitting:
+    strategy: "template_aware"  # Prevents template leakage
+    train_ratio: 0.70
+    val_ratio: 0.15
+    test_ratio: 0.15
+    random_seed: 42
+    stratify_by_cluster: true
+    
+    # Also create random split for ablation
+    create_random_split: true
+    random_split_suffix: "_random"
+
+# Statistics to Track
+statistics:
+  compute:
+    - "caption_length_distribution"
+    - "vocab_size"
+    - "image_resolution_distribution"
+    - "cluster_distribution"
+    - "duplicate_count"
+    - "corrupted_image_count"
+  
+  save_report: true
+  report_path: "./Data/data_quality_report.json"

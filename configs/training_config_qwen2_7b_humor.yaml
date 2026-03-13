@@ -1,0 +1,204 @@
+# Training Configuration for Qwen2-7B Humor Caption Fine-tuning
+# Optimized for generating funny text narrations from memes
+
+training:
+  # Output Directories
+  output_dir: "./outputs/qwen2_7b_humor_sft"
+  logging_dir: "./outputs/logs"
+  checkpoint_dir: "./outputs/checkpoints"
+  
+  # Dataset
+  dataset_path: "./Data/processed/meme_captions"
+  max_samples: null  # Use all available samples
+  
+  # Training Hyperparameters (Optimized for humor generation)
+  num_train_epochs: 5  # More epochs for learning humor patterns
+  per_device_train_batch_size: 2  # Adjust based on GPU memory
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8  # Effective batch size = 2*8 = 16
+  
+  # Optimizer
+  learning_rate: 2.0e-4  # Standard for LoRA fine-tuning
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+  
+  # Learning Rate Schedule
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.1  # 10% warmup for stable training
+  warmup_steps: null  # Auto-calculate from warmup_ratio
+  
+  # Mixed Precision Training
+  fp16: false
+  bf16: true  # Better for modern GPUs
+  tf32: true
+  
+  # Logging & Checkpointing
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 5  # Keep best 5 checkpoints
+  save_strategy: "steps"
+  evaluation_strategy: "steps"
+  eval_steps: 100
+  load_best_model_at_end: true
+  metric_for_best_model: "humor_score"  # Use humor score as primary metric
+  greater_is_better: true
+  
+  # Early Stopping (based on humor score)
+  early_stopping: true
+  early_stopping_patience: 3
+  early_stopping_threshold: 0.001
+  
+  # Data Loading
+  dataloader_num_workers: 4
+  dataloader_pin_memory: true
+  remove_unused_columns: false
+  
+  # Gradient Management
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"  # Memory-efficient optimizer
+  
+  # Other
+  seed: 42
+  report_to: ["tensorboard"]
+  push_to_hub: false
+  hub_model_id: null
+  hub_token: null
+
+# Model Configuration
+model:
+  model_name: "Qwen/Qwen2-VL-7B-Instruct"  # Using Qwen2-VL (vision-language model)
+  trust_remote_code: true
+  
+  # Quantization for memory efficiency
+  quantization:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: true
+  
+  # LoRA Configuration
+  lora:
+    r: 32  # Increased rank for better humor learning
+    lora_alpha: 64  # 2x rank
+    lora_dropout: 0.05
+    bias: "none"
+    task_type: "CAUSAL_LM"
+    target_modules:
+      - "q_proj"
+      - "k_proj"
+      - "v_proj"
+      - "o_proj"
+      - "gate_proj"
+      - "up_proj"
+      - "down_proj"
+  
+  # Vision Configuration
+  vision:
+    max_pixels: 1280
+    min_pixels: 256
+    
+  # Generation Configuration (Optimized for creative humor)
+  generation:
+    max_new_tokens: 100  # Allow longer humorous captions
+    temperature: 0.87  # Higher temperature for creativity
+    top_p: 0.92  # Nucleus sampling
+    top_k: 50
+    repetition_penalty: 1.15  # Prevent repetitive jokes
+    do_sample: true
+    num_beams: 1
+
+# Prompt Templates (Multiple styles for variety)
+prompts:
+  # Main training prompt - CRITICAL for humor generation
+  instruction_template: |
+    You are a hilarious meme narrator. Generate a FUNNY, witty, and HUMOROUS text narration for this image that will make people LAUGH.
+    Use popular internet humor styles like "When you...", "POV:", "Nobody:", or creative observations.
+    Be sarcastic, exaggerated, relatable, or absurd. Your ONLY job is to be FUNNY.
+    Keep it short (5-25 words), punchy, and hilarious!
+    
+  # Alternative prompts for diversity
+  style_templates:
+    sarcastic: |
+      Generate a sarcastic and witty meme caption for this image. 
+      Use dry humor and irony to make it funny.
+      
+    absurd: |
+      Create an absurd and surreal meme caption for this image.
+      Make it weird, unexpected, and funny in a random way.
+      
+    relatable: |
+      Write a highly relatable meme caption for this image.
+      Use "when you..." or "that moment when..." format.
+      Make it something everyone experiences.
+      
+    narrator: |
+      Write a funny narrator-style caption for this image.
+      Describe what's happening in a humorous, witty way.
+      Like a nature documentary but for internet humor.
+      
+    deadpan: |
+      Create a deadpan, matter-of-fact meme caption for this image.
+      State something obvious or mundane in a funny way.
+
+# Humor-Specific Evaluation Metrics
+humor_evaluation:
+  enabled: true
+  
+  # HUMOR LOSS WEIGHT - Controls how much humor affects training
+  humor_loss_weight: 0.6  # Balance between accuracy and humor (0.5 = 50% humor, 50% accuracy)
+  compute_humor_every_n_steps: 10  # Compute humor penalty every N steps
+  
+  # Humor scoring components
+  metrics:
+    - name: "humor_score"
+      weight: 0.4  # Primary metric
+      description: "Overall funniness score"
+      
+    - name: "format_score"
+      weight: 0.15
+      description: "Use of meme formats"
+      
+    - name: "creativity_score"
+      weight: 0.15
+      description: "Originality and surprise"
+      
+    - name: "relevance_score"
+      weight: 0.15
+      description: "Image-text alignment"
+      
+    - name: "length_score"
+      weight: 0.15
+      description: "Appropriate caption length"
+  
+  # Sample evaluation during training
+  eval_sample_size: 50
+  log_examples: true
+  num_examples_to_log: 5
+
+# Data Augmentation (for humor diversity)
+augmentation:
+  enabled: true
+  techniques:
+    - "style_variation"  # Generate in different humor styles
+    - "paraphrasing"  # Rephrase funny captions
+  
+  # Augmentation ratio
+  augment_ratio: 1.5  # 1.5x original data size
+
+# Advanced Training Techniques
+advanced:
+  # Curriculum learning (start with easier memes)
+  curriculum_learning:
+    enabled: false
+    
+  # Contrastive learning (distinguish funny from not funny)
+  contrastive_learning:
+    enabled: false
+    
+  # Reinforcement learning (for future implementation)
+  reinforcement_learning:
+    enabled: false
+    method: "DPO"  # Direct Preference Optimization
