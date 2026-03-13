@@ -38,3 +38,7 @@ Thumbs.db
 # === Jupyter ===
 .ipynb_checkpoints/
 *.ipynb
+
+# === Markdown docs (keep locally, exclude from repo) ===
+*.md
+!README.md
