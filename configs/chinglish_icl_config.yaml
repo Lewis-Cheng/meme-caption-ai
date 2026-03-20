@@ -1,0 +1,164 @@
+# Chinglish In-Context Learning (ICL) Configuration
+# Combines QLoRA fine-tuning with few-shot Chinglish meme examples
+# to produce humorous Chinese-English mixed captions.
+
+# ---------------------------------------------------------------------------
+# In-Context Learning Settings
+# ---------------------------------------------------------------------------
+icl:
+  # Number of few-shot Chinglish examples to include in each prompt.
+  # 3 is a good default: enough signal without exhausting the context window.
+  n_shots: 3
+
+  # Optional path to a custom examples JSON file.
+  # Set to null to use the built-in DEFAULT_CHINGLISH_EXAMPLES.
+  examples_path: null
+
+  # When true, randomly shuffle examples at each training step so the model
+  # does not overfit to a fixed ordering.
+  shuffle_examples: true
+
+  # Random seed for example selection / shuffling.
+  seed: 42
+
+  # Style filter for example selection.
+  # Options: relatable | sarcastic | absurd | deadpan | general | null (no filter)
+  style_filter: null
+
+# ---------------------------------------------------------------------------
+# Model Configuration  (inherits from model_config.yaml)
+# ---------------------------------------------------------------------------
+model:
+  model_name: "Qwen/Qwen2-VL-7B-Instruct"
+  trust_remote_code: true
+  load_in_4bit: true
+  torch_dtype: "bfloat16"
+
+  quantization:
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: true
+
+  lora:
+    r: 32
+    lora_alpha: 64
+    lora_dropout: 0.05
+    bias: "none"
+    task_type: "CAUSAL_LM"
+    target_modules:
+      - "q_proj"
+      - "k_proj"
+      - "v_proj"
+      - "o_proj"
+      - "gate_proj"
+      - "up_proj"
+      - "down_proj"
+
+  vision:
+    max_pixels: 1280
+    min_pixels: 256
+
+  generation:
+    max_new_tokens: 80
+    temperature: 0.9
+    top_p: 0.92
+    top_k: 50
+    repetition_penalty: 1.1
+    do_sample: true
+    num_beams: 1
+
+# ---------------------------------------------------------------------------
+# Training Configuration
+# ---------------------------------------------------------------------------
+training:
+  output_dir: "./outputs/chinglish_icl_sft"
+  logging_dir: "./outputs/logs/chinglish_icl"
+  checkpoint_dir: "./outputs/checkpoints/chinglish_icl"
+
+  # Dataset path (same processed meme captions as main training)
+  dataset_path: "./Data/processed/meme_captions"
+
+  # Limit samples for quick iteration; set to null to use all data.
+  max_samples: null
+
+  # Hyperparameters
+  num_train_epochs: 3
+  per_device_train_batch_size: 1   # ICL prompts are longer; keep batch small
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16  # Effective batch size = 1*16 = 16
+
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.1
+
+  fp16: false
+  bf16: true
+  tf32: true
+
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 3
+  save_strategy: "steps"
+  evaluation_strategy: "steps"
+  eval_steps: 100
+  load_best_model_at_end: true
+  metric_for_best_model: "humor_score"
+  greater_is_better: true
+
+  early_stopping: true
+  early_stopping_patience: 3
+  early_stopping_threshold: 0.001
+
+  dataloader_num_workers: 2
+  dataloader_pin_memory: true
+  remove_unused_columns: false
+
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"
+
+  seed: 42
+  report_to: ["tensorboard"]
+  push_to_hub: false
+
+# ---------------------------------------------------------------------------
+# Humor-Aware Evaluation
+# ---------------------------------------------------------------------------
+humor_evaluation:
+  enabled: true
+  humor_loss_weight: 0.5
+  compute_humor_every_n_steps: 10
+  eval_sample_size: 30
+  log_examples: true
+  num_examples_to_log: 5
+
+# ---------------------------------------------------------------------------
+# Chinglish-Specific Generation Styles
+# These extend the built-in styles in inference_humor.py with Chinglish variants.
+# ---------------------------------------------------------------------------
+chinglish_styles:
+  chinglish_relatable: >
+    You are a Chinglish meme creator who mixes Chinese and English naturally.
+    Write a short, relatable caption using "當你..." or "POV: 你..." formats.
+    Mix languages freely. Keep it 5-12 words. Output only the caption.
+
+  chinglish_sarcastic: >
+    You are a Chinglish meme creator. Write a short, sarcastic caption that
+    mixes Chinese and English. Use irony and dry humour. Keep it 5-12 words.
+    Output only the caption.
+
+  chinglish_absurd: >
+    You are a Chinglish meme creator. Write an absurd, surreal caption mixing
+    Chinese and English. Make it weird and unexpectedly funny. Keep it 5-12
+    words. Output only the caption.
+
+  chinglish_deadpan: >
+    You are a Chinglish meme creator. Write a deadpan, matter-of-fact caption
+    mixing Chinese and English. State something obvious in a funny way. Keep
+    it 5-12 words. Output only the caption.
