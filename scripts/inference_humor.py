@@ -51,7 +51,7 @@ def parse_args():
     parser.add_argument(
         '--style',
         type=str,
-        choices=['default', 'sarcastic', 'absurd', 'relatable', 'narrator', 'deadpan'],
+        choices=['default', 'sarcastic', 'absurd', 'relatable', 'narrator', 'deadpan', 'designed_1', 'designed_2'],
         default='default',
         help='Humor style for generation'
     )
@@ -117,7 +117,7 @@ def load_model(model_config_path, checkpoint_path=None, use_base_model=False):
     return model_wrapper
 
 
-def get_style_prompt(style='default'):
+def get_style_prompt(style='designed_1'):
     """Get prompt template for different humor styles"""
     
     style_prompts = {
@@ -152,6 +152,21 @@ def get_style_prompt(style='default'):
             "Create a deadpan, matter-of-fact meme caption for this image. "
             "State something obvious or mundane in a funny way."
             "Keep it short (5 - 9 words)."
+        ),
+        'designed_1': (
+            "You are a meme creator. Generate short, funny, and sarcastic memes written in colloquial English."
+            " Use internet slang, playful exaggeration, and casual tone that feels natural to social media culture. "
+            "The meme could in any style or types of humor. Output only the meme text, no explanation."
+            "At most 10 words, but make it super funny and relatable to the image."
+        ),
+        'designed_2': (
+            "You are given an image. Analyze the image in detail and create a hilarious internet meme based on it."
+            "Rules:"
+            " - The meme MUST use the exact same image provided (do not generate a new image)."
+            " - Create a hilarious meme caption that perfectly matches what's happening in the image."
+            " - ALL text MUST be written in colloquial spoken English ONLY (use casual internet slang like bruh, ngl, lmao, etc.)"
+            " - Make it super relatable and funny like classic memes (e.g. Distracted Boyfriend, Drake, This is Fine, or reaction memes), but 100% customized to this image."
+            " At most 10 words, but make it super funny and relatable to the image."
         )
     }
     
